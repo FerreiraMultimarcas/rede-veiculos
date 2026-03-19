@@ -1,22 +1,31 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Rede Veículos API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: vehicles
+    description: Vehicle listings
+  - name: brands
+    description: Vehicle brands and models
+  - name: leads
+    description: Lead management
+  - name: profiles
+    description: User profiles
+  - name: admin
+    description: Admin operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +33,471 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /vehicles:
+    get:
+      operationId: listVehicles
+      tags: [vehicles]
+      summary: List vehicles with filters
+      parameters:
+        - name: brand_id
+          in: query
+          schema:
+            type: string
+        - name: model_id
+          in: query
+          schema:
+            type: string
+        - name: year_min
+          in: query
+          schema:
+            type: number
+        - name: year_max
+          in: query
+          schema:
+            type: number
+        - name: price_min
+          in: query
+          schema:
+            type: number
+        - name: price_max
+          in: query
+          schema:
+            type: number
+        - name: fuel_type
+          in: query
+          schema:
+            type: string
+        - name: transmission
+          in: query
+          schema:
+            type: string
+        - name: featured
+          in: query
+          schema:
+            type: boolean
+        - name: page
+          in: query
+          schema:
+            type: number
+        - name: limit
+          in: query
+          schema:
+            type: number
+        - name: advertiser_id
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of vehicles
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VehicleListResponse"
+
+  /vehicles/{id}:
+    get:
+      operationId: getVehicle
+      tags: [vehicles]
+      summary: Get vehicle by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Vehicle detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VehicleDetail"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /vehicles/my:
+    get:
+      operationId: listMyVehicles
+      tags: [vehicles]
+      summary: List vehicles for logged-in advertiser
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: number
+        - name: limit
+          in: query
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Advertiser's vehicles
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VehicleListResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /vehicles/create:
+    post:
+      operationId: createVehicle
+      tags: [vehicles]
+      summary: Create a new vehicle listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateVehicleInput"
+      responses:
+        "201":
+          description: Created vehicle
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VehicleDetail"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /vehicles/{id}/update:
+    put:
+      operationId: updateVehicle
+      tags: [vehicles]
+      summary: Update a vehicle listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateVehicleInput"
+      responses:
+        "200":
+          description: Updated vehicle
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VehicleDetail"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /vehicles/{id}/delete:
+    delete:
+      operationId: deleteVehicle
+      tags: [vehicles]
+      summary: Delete a vehicle listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /brands:
+    get:
+      operationId: listBrands
+      tags: [brands]
+      summary: List all brands
+      responses:
+        "200":
+          description: Brands list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Brand"
+
+  /brands/{brandId}/models:
+    get:
+      operationId: listModels
+      tags: [brands]
+      summary: List models by brand
+      parameters:
+        - name: brandId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Models list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VehicleModel"
+
+  /leads:
+    post:
+      operationId: createLead
+      tags: [leads]
+      summary: Submit a lead
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLeadInput"
+      responses:
+        "201":
+          description: Lead created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lead"
+
+  /leads/my:
+    get:
+      operationId: listMyLeads
+      tags: [leads]
+      summary: List leads for logged-in advertiser
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: number
+        - name: limit
+          in: query
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Leads list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeadListResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /profiles/me:
+    get:
+      operationId: getMyProfile
+      tags: [profiles]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /profiles/me/update:
+    put:
+      operationId: updateMyProfile
+      tags: [profiles]
+      summary: Update current user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileInput"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Profile"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /profiles/dashboard-stats:
+    get:
+      operationId: getDashboardStats
+      tags: [profiles]
+      summary: Get dashboard stats for advertiser
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get admin overview stats
+      responses:
+        "200":
+          description: Admin stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Forbidden
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/users:
+    get:
+      operationId: listAdminUsers
+      tags: [admin]
+      summary: List all users (admin)
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: number
+        - name: limit
+          in: query
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Users list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProfileListResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /admin/leads:
+    get:
+      operationId: listAdminLeads
+      tags: [admin]
+      summary: List all leads (admin)
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: number
+        - name: limit
+          in: query
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Leads list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeadListResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /upload/vehicle-image:
+    post:
+      operationId: uploadVehicleImage
+      tags: [vehicles]
+      summary: Upload a vehicle image
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                vehicle_id:
+                  type: string
+              required:
+                - file
+      responses:
+        "200":
+          description: Upload result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UploadResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +508,553 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+
+    UploadResponse:
+      type: object
+      properties:
+        url:
+          type: string
+        image_id:
+          type: string
+      required:
+        - url
+        - image_id
+
+    Brand:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        slug:
+          type: string
+        created_at:
+          type: string
+      required:
+        - id
+        - name
+        - slug
+
+    VehicleModel:
+      type: object
+      properties:
+        id:
+          type: string
+        brand_id:
+          type: string
+        name:
+          type: string
+        slug:
+          type: string
+        created_at:
+          type: string
+      required:
+        - id
+        - brand_id
+        - name
+        - slug
+
+    VehicleImage:
+      type: object
+      properties:
+        id:
+          type: string
+        vehicle_id:
+          type: string
+        image_url:
+          type: string
+        sort_order:
+          type: number
+        is_cover:
+          type: boolean
+      required:
+        - id
+        - vehicle_id
+        - image_url
+
+    VehicleSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        price:
+          type: number
+        year_manufacture:
+          type: number
+        year_model:
+          type: number
+        mileage:
+          type: number
+        fuel_type:
+          type: string
+        transmission:
+          type: string
+        color:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        status:
+          type: string
+        is_featured:
+          type: boolean
+        views_count:
+          type: number
+        whatsapp_clicks_count:
+          type: number
+        created_at:
+          type: string
+        brand_name:
+          type: string
+        model_name:
+          type: string
+        cover_image:
+          type: string
+        advertiser_name:
+          type: string
+        advertiser_whatsapp:
+          type: string
+      required:
+        - id
+        - title
+        - price
+        - year_manufacture
+        - year_model
+        - fuel_type
+        - transmission
+        - city
+        - state
+        - status
+        - brand_name
+        - model_name
+
+    VehicleDetail:
+      type: object
+      properties:
+        id:
+          type: string
+        advertiser_id:
+          type: string
+        brand_id:
+          type: string
+        model_id:
+          type: string
+        title:
+          type: string
+        version:
+          type: string
+        year_manufacture:
+          type: number
+        year_model:
+          type: number
+        price:
+          type: number
+        mileage:
+          type: number
+        fuel_type:
+          type: string
+        transmission:
+          type: string
+        color:
+          type: string
+        doors:
+          type: number
+        plate_final:
+          type: string
+        description:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        status:
+          type: string
+        whatsapp:
+          type: string
+        is_featured:
+          type: boolean
+        views_count:
+          type: number
+        whatsapp_clicks_count:
+          type: number
+        created_at:
+          type: string
+        updated_at:
+          type: string
+        brand_name:
+          type: string
+        model_name:
+          type: string
+        images:
+          type: array
+          items:
+            $ref: "#/components/schemas/VehicleImage"
+        advertiser_name:
+          type: string
+        advertiser_whatsapp:
+          type: string
+        advertiser_phone:
+          type: string
+      required:
+        - id
+        - title
+        - price
+        - year_manufacture
+        - year_model
+        - fuel_type
+        - transmission
+        - city
+        - state
+        - status
+        - brand_name
+        - model_name
+        - images
+
+    VehicleListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/VehicleSummary"
+        total:
+          type: number
+        page:
+          type: number
+        limit:
+          type: number
+        total_pages:
+          type: number
+      required:
+        - data
+        - total
+        - page
+        - limit
+        - total_pages
+
+    CreateVehicleInput:
+      type: object
+      properties:
+        brand_id:
+          type: string
+        model_id:
+          type: string
+        title:
+          type: string
+        version:
+          type: string
+        year_manufacture:
+          type: number
+        year_model:
+          type: number
+        price:
+          type: number
+        mileage:
+          type: number
+        fuel_type:
+          type: string
+        transmission:
+          type: string
+        color:
+          type: string
+        doors:
+          type: number
+        plate_final:
+          type: string
+        description:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        status:
+          type: string
+        whatsapp:
+          type: string
+        is_featured:
+          type: boolean
+        image_urls:
+          type: array
+          items:
+            type: string
+      required:
+        - brand_id
+        - model_id
+        - title
+        - year_manufacture
+        - year_model
+        - price
+        - fuel_type
+        - transmission
+        - city
+        - state
+
+    UpdateVehicleInput:
+      type: object
+      properties:
+        brand_id:
+          type: string
+        model_id:
+          type: string
+        title:
+          type: string
+        version:
+          type: string
+        year_manufacture:
+          type: number
+        year_model:
+          type: number
+        price:
+          type: number
+        mileage:
+          type: number
+        fuel_type:
+          type: string
+        transmission:
+          type: string
+        color:
+          type: string
+        doors:
+          type: number
+        plate_final:
+          type: string
+        description:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        status:
+          type: string
+        whatsapp:
+          type: string
+        is_featured:
+          type: boolean
+        image_urls:
+          type: array
+          items:
+            type: string
+
+    Lead:
+      type: object
+      properties:
+        id:
+          type: string
+        vehicle_id:
+          type: string
+        advertiser_id:
+          type: string
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        message:
+          type: string
+        source:
+          type: string
+        status:
+          type: string
+        created_at:
+          type: string
+        vehicle_title:
+          type: string
+      required:
+        - id
+        - vehicle_id
+        - name
+        - source
+        - status
+        - created_at
+
+    CreateLeadInput:
+      type: object
+      properties:
+        vehicle_id:
+          type: string
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        message:
+          type: string
+        source:
+          type: string
+      required:
+        - vehicle_id
+        - name
+        - source
+
+    LeadListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Lead"
+        total:
+          type: number
+        page:
+          type: number
+        limit:
+          type: number
+        total_pages:
+          type: number
+      required:
+        - data
+        - total
+        - page
+        - limit
+        - total_pages
+
+    Profile:
+      type: object
+      properties:
+        id:
+          type: string
+        role:
+          type: string
+        full_name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        whatsapp:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        avatar_url:
+          type: string
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+        updated_at:
+          type: string
+      required:
+        - id
+        - role
+        - email
+
+    UpdateProfileInput:
+      type: object
+      properties:
+        full_name:
+          type: string
+        phone:
+          type: string
+        whatsapp:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        avatar_url:
+          type: string
+
+    ProfileListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/Profile"
+        total:
+          type: number
+        page:
+          type: number
+        limit:
+          type: number
+        total_pages:
+          type: number
+      required:
+        - data
+        - total
+        - page
+        - limit
+        - total_pages
+
+    DashboardStats:
+      type: object
+      properties:
+        total_vehicles:
+          type: number
+        active_vehicles:
+          type: number
+        sold_vehicles:
+          type: number
+        total_leads:
+          type: number
+        whatsapp_clicks:
+          type: number
+        views:
+          type: number
+      required:
+        - total_vehicles
+        - active_vehicles
+        - sold_vehicles
+        - total_leads
+        - whatsapp_clicks
+        - views
+
+    AdminStats:
+      type: object
+      properties:
+        total_users:
+          type: number
+        total_advertisers:
+          type: number
+        total_vehicles:
+          type: number
+        total_leads:
+          type: number
+        active_vehicles:
+          type: number
+        recent_leads:
+          type: array
+          items:
+            $ref: "#/components/schemas/Lead"
+        recent_vehicles:
+          type: array
+          items:
+            $ref: "#/components/schemas/VehicleSummary"
+        recent_users:
+          type: array
+          items:
+            $ref: "#/components/schemas/Profile"
+      required:
+        - total_users
+        - total_advertisers
+        - total_vehicles
+        - total_leads
+        - active_vehicles
+        - recent_leads
+        - recent_vehicles
+        - recent_users

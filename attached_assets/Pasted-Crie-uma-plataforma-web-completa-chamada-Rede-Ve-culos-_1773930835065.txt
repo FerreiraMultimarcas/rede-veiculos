@@ -1,0 +1,333 @@
+Crie uma plataforma web completa chamada "Rede Veículos", com arquitetura profissional, responsiva, pronta para desenvolvimento contínuo e futura implantação na Vercel.
+
+STACK OBRIGATÓRIA
+- Next.js com App Router
+- TypeScript
+- Tailwind CSS
+- Supabase para banco de dados, autenticação e storage
+- Estrutura compatível com deploy na Vercel
+- Código limpo, organizado e escalável
+
+OBJETIVO DA PLATAFORMA
+A Rede Veículos será um portal de anúncios automotivos onde:
+- visitantes pesquisam veículos
+- anunciantes criam conta e cadastram veículos
+- leads são gerados por formulário e clique em WhatsApp
+- existe painel do anunciante
+- existe painel administrativo
+- a base deve ficar preparada para monetização com planos futuramente
+
+PRIORIDADE DESTA PRIMEIRA ENTREGA
+Construir o MVP funcional completo com:
+1. Home pública profissional
+2. Página de listagem de veículos
+3. Página de detalhes do veículo
+4. Login e cadastro com Supabase Auth
+5. Painel do anunciante
+6. Cadastro, edição e listagem de veículos do anunciante
+7. Upload de imagens dos veículos
+8. Registro de leads
+9. Painel administrativo inicial
+10. Estrutura visual moderna e confiável
+
+ESTRUTURA DE USUÁRIOS
+Criar sistema com 3 perfis:
+- visitante
+- anunciante
+- admin
+
+Criar controle de acesso por perfil:
+- visitante acessa área pública
+- anunciante acessa apenas seus próprios dados
+- admin acessa dashboard administrativo
+
+ESTRUTURA DE PÁGINAS PÚBLICAS
+Criar as seguintes páginas:
+- /
+- /estoque
+- /veiculo/[id]
+- /login
+- /cadastro
+- /contato
+
+HOME PAGE
+A home deve conter:
+- header com logo "Rede Veículos"
+- menu de navegação
+- seção hero com chamada forte
+- busca rápida de veículos
+- seção de veículos em destaque
+- seção de marcas
+- seção "como funciona"
+- chamada para anunciantes
+- rodapé profissional
+
+PÁGINA DE ESTOQUE
+Criar listagem de veículos com:
+- grid responsivo
+- filtro por marca
+- filtro por modelo
+- filtro por ano
+- filtro por preço
+- filtro por câmbio
+- filtro por combustível
+- cards de veículos bonitos
+- paginação simples ou carregamento gradual
+
+PÁGINA DE DETALHE DO VEÍCULO
+Cada veículo deve exibir:
+- galeria de imagens
+- título
+- preço
+- marca
+- modelo
+- versão
+- ano
+- quilometragem
+- combustível
+- câmbio
+- cor
+- descrição
+- localização
+- botão de WhatsApp
+- formulário de interesse
+- veículos relacionados
+
+LEADS
+Criar sistema para registrar leads no banco quando:
+- visitante enviar formulário de interesse
+- visitante clicar no botão de WhatsApp
+
+Cada lead deve armazenar:
+- id
+- vehicle_id
+- advertiser_id
+- nome
+- telefone
+- email
+- mensagem
+- origem
+- status
+- created_at
+
+PAINEL DO ANUNCIANTE
+Criar área autenticada com layout próprio e navegação lateral.
+
+Rotas:
+- /dashboard
+- /dashboard/veiculos
+- /dashboard/veiculos/novo
+- /dashboard/leads
+- /dashboard/perfil
+
+No dashboard do anunciante mostrar:
+- total de veículos
+- veículos ativos
+- veículos vendidos
+- total de leads
+
+Na área de veículos permitir:
+- listar veículos do anunciante logado
+- cadastrar novo veículo
+- editar veículo
+- excluir veículo
+- marcar como vendido
+- publicar ou desativar
+
+FORMULÁRIO DE CADASTRO DE VEÍCULO
+Campos:
+- título
+- marca
+- modelo
+- versão
+- ano_fabricacao
+- ano_modelo
+- preço
+- quilometragem
+- combustível
+- câmbio
+- cor
+- portas
+- final_placa
+- descrição
+- cidade
+- estado
+- status
+- imagens
+
+Regras:
+- título obrigatório
+- preço obrigatório
+- marca obrigatória
+- modelo obrigatório
+- ano obrigatório
+- pelo menos uma imagem obrigatória
+
+PAINEL ADMINISTRATIVO
+Criar rota protegida para admin:
+- /admin
+
+Mostrar no admin:
+- total de usuários
+- total de anunciantes
+- total de veículos
+- total de leads
+- listagem recente de usuários
+- listagem recente de veículos
+- listagem recente de leads
+
+ESTRUTURA DO BANCO NO SUPABASE
+Crie a aplicação já preparada para usar estas tabelas e relacione tudo corretamente:
+
+profiles
+- id uuid pk referenciando auth.users
+- role text
+- full_name text
+- email text
+- phone text
+- whatsapp text
+- city text
+- state text
+- avatar_url text
+- is_active boolean
+- created_at timestamptz
+- updated_at timestamptz
+
+brands
+- id uuid pk
+- name text
+- slug text
+- created_at timestamptz
+
+models
+- id uuid pk
+- brand_id uuid fk
+- name text
+- slug text
+- created_at timestamptz
+
+vehicles
+- id uuid pk
+- advertiser_id uuid fk profiles.id
+- brand_id uuid fk
+- model_id uuid fk
+- title text
+- version text
+- year_manufacture integer
+- year_model integer
+- price numeric
+- mileage integer
+- fuel_type text
+- transmission text
+- color text
+- doors integer
+- plate_final text
+- description text
+- city text
+- state text
+- status text
+- whatsapp text
+- is_featured boolean
+- views_count integer
+- whatsapp_clicks_count integer
+- created_at timestamptz
+- updated_at timestamptz
+
+vehicle_images
+- id uuid pk
+- vehicle_id uuid fk
+- image_url text
+- sort_order integer
+- is_cover boolean
+- created_at timestamptz
+
+leads
+- id uuid pk
+- vehicle_id uuid fk
+- advertiser_id uuid fk
+- name text
+- phone text
+- email text
+- message text
+- source text
+- status text
+- created_at timestamptz
+
+CRIAR TAMBÉM
+- script SQL completo em arquivo separado
+- seeds iniciais para marcas e alguns modelos
+- função para criação automática de profile quando um usuário se cadastra
+- políticas básicas de RLS
+
+SUPABASE
+A aplicação deve estar pronta para receber as variáveis:
+- NEXT_PUBLIC_SUPABASE_URL
+- NEXT_PUBLIC_SUPABASE_ANON_KEY
+
+Criar arquivo utilitário para cliente do Supabase.
+
+UPLOAD DE IMAGENS
+Preparar upload de imagens dos veículos com Supabase Storage.
+Criar bucket sugerido chamado:
+- vehicle-images
+
+UX E VISUAL
+Quero design moderno, automotivo, confiável e com foco em conversão.
+Use:
+- cards bem trabalhados
+- espaçamento profissional
+- boa experiência mobile
+- botões claros
+- destaque forte para CTA de WhatsApp
+- visual premium, sem exageros
+
+ESTRUTURA DE CÓDIGO
+Organize o projeto com:
+- app/
+- components/
+- lib/
+- types/
+- services/
+- hooks/
+- supabase/
+- sql/
+
+Crie componentes reutilizáveis para:
+- header
+- footer
+- card de veículo
+- filtros
+- formulário de lead
+- sidebar do dashboard
+- estatísticas do painel
+
+IMPORTANTE
+- use TypeScript corretamente
+- trate loading e erro nas páginas
+- valide formulários
+- proteja rotas autenticadas
+- proteja rota admin por role
+- não gere código solto ou bagunçado
+- entregue projeto funcional e navegável
+- deixe comentários úteis apenas onde fizer sentido
+- crie uma base real de produto, não apenas protótipo visual
+
+ENTREGÁVEIS
+Quero que você gere no projeto:
+1. aplicação Next.js funcional
+2. estrutura de páginas públicas
+3. dashboard do anunciante
+4. admin inicial
+5. integração base com Supabase
+6. arquivo SQL completo
+7. instruções de configuração em README
+8. componentes reutilizáveis
+9. dados mockados ou fallback visual caso o banco ainda esteja vazio
+
+No final, explique:
+- quais arquivos principais foram criados
+- como configurar as variáveis de ambiente
+- como rodar o projeto
+- como executar a SQL no Supabase
+- quais partes já estão prontas
+- quais partes ficaram preparadas para expansão futura

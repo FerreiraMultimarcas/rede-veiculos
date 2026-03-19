@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Rede Veículos"
+version = "1.0.0"
+id = "artifacts/rede-veiculos"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 19268
+
+[services.development]
+run = "pnpm --filter @workspace/rede-veiculos run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/rede-veiculos", "run", "build" ]
+publicDir = "artifacts/rede-veiculos/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "19268"
+BASE_PATH = "/"

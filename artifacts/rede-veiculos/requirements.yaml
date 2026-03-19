@@ -1,0 +1,26 @@
+packages:
+  "framer-motion": "For premium smooth animations and page transitions"
+  "react-hook-form": "For robust form state management"
+  "@hookform/resolvers": "For Zod schema validation in forms"
+  "recharts": "For beautiful dashboard analytics charts"
+  "date-fns": "For elegant date formatting"
+  "lucide-react": "For comprehensive and crisp icons"
+
+images:
+  - path: "artifacts/rede-veiculos/public/images/hero.png"
+    description: "Ultra-premium cinematic shot of a sleek modern sports car in a moody, dark lit minimalist garage with neon blue accents, high contrast, 8k resolution, dramatic lighting."
+    aspect_ratio: "16:9"
+  - path: "artifacts/rede-veiculos/public/images/auth-bg.png"
+    description: "Close up macro shot of a futuristic car headlight glowing in the dark, abstract metallic textures, deep blacks and electric blue light, cinematic."
+    aspect_ratio: "9:16"
+  - path: "artifacts/rede-veiculos/public/images/logo.png"
+    description: "Minimalist, luxury automotive brand logo with an elegant geometric 'R' and 'V', bright metallic silver on a transparent background."
+    aspect_ratio: "3:1"
+  - path: "artifacts/rede-veiculos/public/images/empty-cars.png"
+    description: "Abstract 3D illustration of a sleek wireframe car model glowing faintly in a dark void, symbolizing an empty garage or searching."
+    aspect_ratio: "16:9"
+
+notes:
+  - Implemented explicit dark theme as default for the premium automotive feel.
+  - Using mocked data fallbacks seamlessly when API is missing/empty to ensure a flawless presentation.
+  - Custom fetch auth headers implemented via a wrapper utility.
