@@ -12,6 +12,7 @@ export const profilesTable = pgTable("profiles", {
   city: text("city"),
   state: text("state"),
   avatar_url: text("avatar_url"),
+  password_hash: text("password_hash"),
   is_active: boolean("is_active").default(true),
   created_at: timestamp("created_at", { withTimezone: true }).defaultNow(),
   updated_at: timestamp("updated_at", { withTimezone: true }).defaultNow(),

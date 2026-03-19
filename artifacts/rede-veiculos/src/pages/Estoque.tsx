@@ -1,89 +1,101 @@
 import React, { useState, useEffect } from "react";
-import { useLocation } from "wouter";
-import { Filter, SlidersHorizontal, SearchX } from "lucide-react";
-import { useListVehicles } from "@workspace/api-client-react";
-import { MOCK_VEHICLES, MOCK_BRANDS, MOCK_MODELS } from "@/lib/mock-data";
+import { SlidersHorizontal, SearchX } from "lucide-react";
+import { useListVehicles, useListBrands, useListModels } from "@workspace/api-client-react";
+import { MOCK_VEHICLES } from "@/lib/mock-data";
 import { Button, Input, Select, Card, Skeleton } from "@/components/ui";
 import { VehicleCard } from "@/components/VehicleCard";
 
 export default function Estoque() {
-  const [filters, setFilters] = useState<any>({});
+  const [filters, setFilters] = useState<Record<string, string>>({});
   const [showMobileFilters, setShowMobileFilters] = useState(false);
-  
-  // Parse query params on mount
+
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const initialFilters: any = {};
+    const init: Record<string, string> = {};
     for (const [key, value] of params.entries()) {
-      if (value) initialFilters[key] = value;
+      if (value) init[key] = value;
     }
-    setFilters(initialFilters);
+    setFilters(init);
   }, []);
 
-  const { data, isLoading } = useListVehicles(filters);
-  const vehicles = data?.data?.length ? data.data : MOCK_VEHICLES;
+  const { data: brandsData } = useListBrands();
+  const { data: modelsData } = useListModels(filters.brand_id || "", {
+    query: { enabled: !!filters.brand_id }
+  });
 
-  const handleFilterChange = (key: string, value: string) => {
-    setFilters((prev: any) => {
+  const brands = brandsData || [];
+  const models = modelsData || [];
+
+  const { data, isLoading } = useListVehicles(filters as any);
+  const vehicles = data?.data?.length ? data.data : (!isLoading && !data ? MOCK_VEHICLES : data?.data || []);
+
+  const set = (key: string, value: string) => {
+    setFilters(prev => {
       const next = { ...prev, [key]: value };
       if (!value) delete next[key];
-      if (key === 'brand_id') delete next['model_id']; // reset model if brand changes
+      if (key === "brand_id") delete next["model_id"];
       return next;
     });
   };
 
-  const currentModels = filters.brand_id ? MOCK_MODELS.filter(m => m.brand_id === filters.brand_id) : MOCK_MODELS;
-
   const FilterSidebar = () => (
     <div className="space-y-6">
-      <div>
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground mb-4">Filtros</h3>
-        <div className="space-y-4">
+      <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Filtros</h3>
+      <div className="space-y-4">
+        <div>
+          <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Marca</label>
+          <Select value={filters.brand_id || ""} onChange={e => set("brand_id", e.target.value)}>
+            <option value="">Todas as Marcas</option>
+            {brands.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+          </Select>
+        </div>
+        <div>
+          <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Modelo</label>
+          <Select value={filters.model_id || ""} onChange={e => set("model_id", e.target.value)} disabled={!filters.brand_id}>
+            <option value="">Todos os Modelos</option>
+            {models.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
+          </Select>
+        </div>
+        <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="text-xs font-medium mb-1.5 block">Marca</label>
-            <Select value={filters.brand_id || ""} onChange={e => handleFilterChange('brand_id', e.target.value)}>
-              <option value="">Todas as Marcas</option>
-              {MOCK_BRANDS.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-            </Select>
-          </div>
-          <div>
-            <label className="text-xs font-medium mb-1.5 block">Modelo</label>
-            <Select value={filters.model_id || ""} onChange={e => handleFilterChange('model_id', e.target.value)} disabled={!filters.brand_id}>
-              <option value="">Todos os Modelos</option>
-              {currentModels.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
-            </Select>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="text-xs font-medium mb-1.5 block">Ano Min.</label>
-              <Input type="number" placeholder="Ex: 2020" value={filters.year_min || ""} onChange={e => handleFilterChange('year_min', e.target.value)} />
-            </div>
-            <div>
-              <label className="text-xs font-medium mb-1.5 block">Ano Max.</label>
-              <Input type="number" placeholder="Ex: 2024" value={filters.year_max || ""} onChange={e => handleFilterChange('year_max', e.target.value)} />
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <label className="text-xs font-medium mb-1.5 block">Preço Min.</label>
-              <Input type="number" placeholder="R$" value={filters.price_min || ""} onChange={e => handleFilterChange('price_min', e.target.value)} />
-            </div>
-            <div>
-              <label className="text-xs font-medium mb-1.5 block">Preço Max.</label>
-              <Input type="number" placeholder="R$" value={filters.price_max || ""} onChange={e => handleFilterChange('price_max', e.target.value)} />
-            </div>
+            <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Ano Min.</label>
+            <Input type="number" placeholder="2018" value={filters.year_min || ""} onChange={e => set("year_min", e.target.value)} />
           </div>
           <div>
-            <label className="text-xs font-medium mb-1.5 block">Câmbio</label>
-            <Select value={filters.transmission || ""} onChange={e => handleFilterChange('transmission', e.target.value)}>
-              <option value="">Todos</option>
-              <option value="Automático">Automático</option>
-              <option value="Manual">Manual</option>
-            </Select>
+            <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Ano Max.</label>
+            <Input type="number" placeholder="2025" value={filters.year_max || ""} onChange={e => set("year_max", e.target.value)} />
           </div>
         </div>
+        <div className="grid grid-cols-2 gap-2">
+          <div>
+            <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Preço Min.</label>
+            <Input type="number" placeholder="R$" value={filters.price_min || ""} onChange={e => set("price_min", e.target.value)} />
+          </div>
+          <div>
+            <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Preço Max.</label>
+            <Input type="number" placeholder="R$" value={filters.price_max || ""} onChange={e => set("price_max", e.target.value)} />
+          </div>
+        </div>
+        <div>
+          <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Combustível</label>
+          <Select value={filters.fuel_type || ""} onChange={e => set("fuel_type", e.target.value)}>
+            <option value="">Todos</option>
+            {["Gasolina", "Flex", "Etanol", "Diesel", "Elétrico", "Híbrido"].map(o => <option key={o} value={o}>{o}</option>)}
+          </Select>
+        </div>
+        <div>
+          <label className="text-xs font-medium mb-1.5 block text-muted-foreground">Câmbio</label>
+          <Select value={filters.transmission || ""} onChange={e => set("transmission", e.target.value)}>
+            <option value="">Todos</option>
+            <option value="Automático">Automático</option>
+            <option value="Manual">Manual</option>
+            <option value="CVT">CVT</option>
+          </Select>
+        </div>
       </div>
-      <Button variant="outline" className="w-full" onClick={() => setFilters({})}>Limpar Filtros</Button>
+      {Object.keys(filters).length > 0 && (
+        <Button variant="outline" className="w-full" onClick={() => setFilters({})}>Limpar Filtros</Button>
+      )}
     </div>
   );
 
@@ -91,30 +103,29 @@ export default function Estoque() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-8 gap-4">
         <div>
-          <h1 className="text-4xl font-display font-bold">Estoque</h1>
-          <p className="text-muted-foreground mt-2">{vehicles.length} veículos encontrados</p>
+          <h1 className="text-3xl md:text-4xl font-display font-bold">Estoque</h1>
+          <p className="text-muted-foreground mt-2">
+            {isLoading ? "Carregando..." : `${data?.total ?? vehicles.length} veículos encontrados`}
+          </p>
         </div>
-        <Button variant="secondary" className="md:hidden w-full flex items-center justify-center gap-2" onClick={() => setShowMobileFilters(!showMobileFilters)}>
-          <SlidersHorizontal className="w-4 h-4" /> Filtros
+        <Button variant="secondary" className="lg:hidden w-full sm:w-auto flex items-center justify-center gap-2" onClick={() => setShowMobileFilters(!showMobileFilters)}>
+          <SlidersHorizontal className="w-4 h-4" /> {showMobileFilters ? "Ocultar" : "Filtros"}
         </Button>
       </div>
 
       <div className="flex flex-col lg:flex-row gap-8">
-        {/* Desktop Sidebar */}
         <aside className="hidden lg:block w-72 shrink-0">
           <Card className="p-6 sticky top-28">
             <FilterSidebar />
           </Card>
         </aside>
 
-        {/* Mobile Filters */}
         {showMobileFilters && (
-          <Card className="p-6 lg:hidden mb-6">
+          <Card className="p-6 lg:hidden">
             <FilterSidebar />
           </Card>
         )}
 
-        {/* Main Content */}
         <div className="flex-1">
           {isLoading ? (
             <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -124,7 +135,7 @@ export default function Estoque() {
             <div className="py-20 text-center bg-card/30 rounded-2xl border border-white/5 flex flex-col items-center justify-center">
               <SearchX className="w-16 h-16 text-muted-foreground mb-4" />
               <h3 className="text-2xl font-bold mb-2">Nenhum veículo encontrado</h3>
-              <p className="text-muted-foreground max-w-md mx-auto mb-6">Tente ajustar seus filtros ou remover alguns parâmetros para ver mais resultados.</p>
+              <p className="text-muted-foreground max-w-md mx-auto mb-6">Tente ajustar seus filtros para ver mais resultados.</p>
               <Button onClick={() => setFilters({})}>Limpar Todos os Filtros</Button>
             </div>
           ) : (

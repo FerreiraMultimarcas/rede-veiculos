@@ -2,15 +2,18 @@ import React, { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { Search, ChevronRight, ShieldCheck, Zap, Gem } from "lucide-react";
-import { useListVehicles } from "@workspace/api-client-react";
-import { MOCK_VEHICLES, MOCK_BRANDS } from "@/lib/mock-data";
+import { useListVehicles, useListBrands } from "@workspace/api-client-react";
+import { MOCK_VEHICLES } from "@/lib/mock-data";
 import { Button, Input, Select, Card, Badge } from "@/components/ui";
 import { VehicleCard } from "@/components/VehicleCard";
 
 export default function Home() {
-  const [_, setLocation] = useLocation();
+  const [, setLocation] = useLocation();
   const [searchParams, setSearchParams] = useState({ brand_id: "", year_min: "", price_max: "" });
-  
+
+  const { data: brandsData } = useListBrands();
+  const brands = brandsData || [];
+
   const { data: featuredData, isLoading } = useListVehicles({ featured: true, limit: 6 });
   const vehicles = featuredData?.data?.length ? featuredData.data : MOCK_VEHICLES.slice(0, 6);
 
@@ -32,7 +35,7 @@ export default function Home() {
           <div className="absolute inset-0 bg-gradient-to-r from-background via-background/80 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
         </div>
-        
+
         <div className="relative z-10 max-w-7xl mx-auto w-full grid lg:grid-cols-2 gap-12 items-center">
           <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
             <Badge className="mb-6 bg-primary/20 text-primary border-primary/30">Plataforma Premium</Badge>
@@ -42,9 +45,9 @@ export default function Home() {
             <p className="text-lg md:text-xl text-muted-foreground mb-10 max-w-xl">
               A maior rede de veículos premium do Brasil. Encontre o esportivo ou SUV perfeito para sua garagem hoje mesmo.
             </p>
-            <div className="flex gap-4">
-              <Link href="/estoque"><Button size="lg" className="w-full sm:w-auto">Explorar Estoque</Button></Link>
-              <Link href="/cadastro"><Button variant="outline" size="lg" className="w-full sm:w-auto bg-black/40 backdrop-blur-md">Anunciar</Button></Link>
+            <div className="flex flex-wrap gap-4">
+              <Link href="/estoque"><Button size="lg">Explorar Estoque</Button></Link>
+              <Link href="/cadastro"><Button variant="outline" size="lg" className="bg-black/40 backdrop-blur-md">Anunciar</Button></Link>
             </div>
           </motion.div>
 
@@ -54,28 +57,28 @@ export default function Home() {
                 <Search className="text-primary" /> Busca Rápida
               </h3>
               <form onSubmit={handleSearch} className="space-y-4">
-                <Select 
-                  value={searchParams.brand_id} 
-                  onChange={e => setSearchParams(prev => ({...prev, brand_id: e.target.value}))}
+                <Select
+                  value={searchParams.brand_id}
+                  onChange={e => setSearchParams(prev => ({ ...prev, brand_id: e.target.value }))}
                   className="bg-black/50 border-white/10 h-14"
                 >
                   <option value="">Todas as Marcas</option>
-                  {MOCK_BRANDS.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+                  {brands.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
                 </Select>
                 <div className="grid grid-cols-2 gap-4">
-                  <Input 
-                    type="number" 
-                    placeholder="Ano min." 
+                  <Input
+                    type="number"
+                    placeholder="Ano min."
                     className="bg-black/50 border-white/10 h-14"
                     value={searchParams.year_min}
-                    onChange={e => setSearchParams(prev => ({...prev, year_min: e.target.value}))}
+                    onChange={e => setSearchParams(prev => ({ ...prev, year_min: e.target.value }))}
                   />
-                  <Input 
-                    type="number" 
-                    placeholder="Preço max." 
+                  <Input
+                    type="number"
+                    placeholder="Preço max."
                     className="bg-black/50 border-white/10 h-14"
                     value={searchParams.price_max}
-                    onChange={e => setSearchParams(prev => ({...prev, price_max: e.target.value}))}
+                    onChange={e => setSearchParams(prev => ({ ...prev, price_max: e.target.value }))}
                   />
                 </div>
                 <Button type="submit" size="lg" className="w-full h-14 mt-2">Buscar Veículos</Button>
@@ -146,9 +149,9 @@ export default function Home() {
 
       {/* CTA */}
       <section className="py-32 px-4">
-        <Card className="max-w-5xl mx-auto p-12 md:p-20 text-center bg-gradient-to-br from-card via-card to-primary/10 border-primary/20 relative overflow-hidden">
+        <Card className="max-w-5xl mx-auto p-10 md:p-20 text-center bg-gradient-to-br from-card via-card to-primary/10 border-primary/20 relative overflow-hidden">
           <div className="absolute -top-24 -right-24 w-64 h-64 bg-primary/30 blur-[100px]" />
-          <h2 className="text-4xl md:text-5xl font-display font-bold mb-6">É logista ou proprietário?</h2>
+          <h2 className="text-4xl md:text-5xl font-display font-bold mb-6">É lojista ou proprietário?</h2>
           <p className="text-xl text-muted-foreground mb-10 max-w-2xl mx-auto">
             Anuncie seu veículo na plataforma que atrai o público certo. Sem burocracia, com o melhor retorno.
           </p>

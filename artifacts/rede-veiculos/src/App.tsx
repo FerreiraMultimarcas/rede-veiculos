@@ -1,7 +1,9 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
+import React from "react";
+import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { getAuthProfile } from "@/lib/auth";
 
 import { MainLayout, DashboardLayout } from "@/components/layout";
 import Home from "@/pages/Home";
@@ -26,6 +28,16 @@ const queryClient = new QueryClient({
   }
 });
 
+function AdminGuard({ children }: { children: React.ReactNode }) {
+  const [, setLocation] = useLocation();
+  const profile = getAuthProfile();
+  if (!profile || profile.role !== "admin") {
+    setTimeout(() => setLocation("/dashboard"), 0);
+    return null;
+  }
+  return <>{children}</>;
+}
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -35,28 +47,42 @@ function App() {
             <Route path="/login" component={Login} />
             <Route path="/cadastro" component={Signup} />
 
-            <Route path="/dashboard*">
+            <Route path="/dashboard/:rest*">
               <DashboardLayout>
                 <Switch>
-                  <Route path="/dashboard" component={DashboardOverview} />
-                  <Route path="/dashboard/veiculos" component={DashboardVehicles} />
                   <Route path="/dashboard/veiculos/novo" component={VehicleForm} />
                   <Route path="/dashboard/veiculos/:id/editar" component={VehicleForm} />
+                  <Route path="/dashboard/veiculos" component={DashboardVehicles} />
                   <Route path="/dashboard/leads" component={DashboardLeads} />
                   <Route path="/dashboard/perfil" component={DashboardProfile} />
+                  <Route path="/dashboard" component={DashboardOverview} />
                 </Switch>
               </DashboardLayout>
             </Route>
 
-            <Route path="/admin*">
+            <Route path="/dashboard">
               <DashboardLayout>
-                <Switch>
-                  <Route path="/admin" component={AdminOverview} />
-                </Switch>
+                <DashboardOverview />
               </DashboardLayout>
             </Route>
 
-            <Route path="/">
+            <Route path="/admin/:rest*">
+              <DashboardLayout>
+                <AdminGuard>
+                  <AdminOverview />
+                </AdminGuard>
+              </DashboardLayout>
+            </Route>
+
+            <Route path="/admin">
+              <DashboardLayout>
+                <AdminGuard>
+                  <AdminOverview />
+                </AdminGuard>
+              </DashboardLayout>
+            </Route>
+
+            <Route>
               <MainLayout>
                 <Switch>
                   <Route path="/" component={Home} />

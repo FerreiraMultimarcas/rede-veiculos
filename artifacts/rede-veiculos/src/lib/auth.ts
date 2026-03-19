@@ -1,5 +1,4 @@
 import { Profile } from "@workspace/api-client-react";
-import { MOCK_PROFILE } from "./mock-data";
 
 export const getAuthToken = () => localStorage.getItem("rv_token");
 export const getAuthProfile = (): Profile | null => {
@@ -27,35 +26,24 @@ export const getAuthHeaders = (): RequestInit => {
   };
 };
 
-// Fallback manual API calls for Auth endpoints not present in the OpenAPI generated hooks
-export const apiAuthLogin = async (data: any) => {
-  try {
-    const res = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data)
-    });
-    if (!res.ok) throw new Error("Invalid credentials");
-    return await res.json();
-  } catch (err) {
-    // Mock fallback for presentation
-    console.warn("Auth API missing, using mock login");
-    return { token: "mock_token_123", profile: MOCK_PROFILE };
-  }
+export const apiAuthLogin = async (data: { email: string; password: string }) => {
+  const res = await fetch("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+  const json = await res.json();
+  if (!res.ok) throw new Error(json.error || "Credenciais inválidas");
+  return json as { token: string; profile: Profile };
 };
 
-export const apiAuthSignup = async (data: any) => {
-  try {
-    const res = await fetch("/api/auth/signup", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data)
-    });
-    if (!res.ok) throw new Error("Failed to register");
-    return await res.json();
-  } catch (err) {
-    // Mock fallback for presentation
-    console.warn("Auth API missing, using mock signup");
-    return { token: "mock_token_123", profile: { ...MOCK_PROFILE, email: data.email, full_name: data.full_name } };
-  }
+export const apiAuthSignup = async (data: { full_name: string; email: string; password: string; phone?: string; whatsapp?: string; city?: string; state?: string }) => {
+  const res = await fetch("/api/auth/signup", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+  const json = await res.json();
+  if (!res.ok) throw new Error(json.error || "Erro ao criar conta");
+  return json as { token: string; profile: Profile };
 };

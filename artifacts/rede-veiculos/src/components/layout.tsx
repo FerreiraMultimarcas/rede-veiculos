@@ -17,7 +17,6 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col bg-background relative selection:bg-primary/30 selection:text-white">
-      {/* Decorative gradient orb */}
       <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-primary/10 rounded-full blur-[120px] pointer-events-none" />
 
       <header className={`fixed top-0 w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-background/80 backdrop-blur-xl border-b border-white/5 py-3' : 'bg-transparent py-5'}`}>
@@ -54,7 +53,6 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      {/* Mobile Menu */}
       {mobileMenu && (
         <div className="fixed inset-0 z-40 bg-background/95 backdrop-blur-xl pt-24 px-4 flex flex-col gap-6 md:hidden">
           <nav className="flex flex-col gap-4 text-lg font-medium">
@@ -87,7 +85,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
           <div>
             <h4 className="font-semibold text-foreground mb-4">Navegação</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li><Link href="/" className="hover:text-primary">Home</Link></li>
+              <li><Link href="/" className="hover:text-primary">Início</Link></li>
               <li><Link href="/estoque" className="hover:text-primary">Estoque</Link></li>
               <li><Link href="/cadastro" className="hover:text-primary">Anunciar</Link></li>
             </ul>
@@ -114,12 +112,17 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
 }
 
 export function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const [_, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
+  const [mobileSidebar, setMobileSidebar] = useState(false);
   const profile = getAuthProfile();
 
   useEffect(() => {
     if (!profile) setLocation("/login");
   }, [profile, setLocation]);
+
+  useEffect(() => {
+    setMobileSidebar(false);
+  }, [location]);
 
   if (!profile) return null;
 
@@ -139,41 +142,76 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
     navItems.push({ label: "Administração", icon: ShieldAlert, href: "/admin" });
   }
 
-  return (
-    <div className="min-h-screen flex bg-background">
-      {/* Sidebar Desktop */}
-      <aside className="hidden md:flex w-64 flex-col bg-card border-r border-white/5 pt-6 pb-4 px-4 sticky top-0 h-screen">
-        <Link href="/" className="flex items-center gap-3 mb-10 px-2 group">
-          <img src={`${import.meta.env.BASE_URL}images/logo.png`} alt="Logo" className="h-6 group-hover:scale-105 transition-transform" />
-          <span className="font-display font-bold tracking-tight">Painel</span>
-        </Link>
-        <div className="flex-1 flex flex-col gap-2">
-          {navItems.map((item) => (
-            <Link key={item.href} href={item.href} className="flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium text-muted-foreground hover:bg-white/5 hover:text-foreground transition-all">
-              <item.icon className="h-5 w-5" />
+  const SidebarContent = () => (
+    <>
+      <Link href="/" className="flex items-center gap-3 mb-10 px-2 group">
+        <img src={`${import.meta.env.BASE_URL}images/logo.png`} alt="Logo" className="h-6 group-hover:scale-105 transition-transform" />
+        <span className="font-display font-bold tracking-tight">Painel</span>
+      </Link>
+      <div className="flex-1 flex flex-col gap-1">
+        {navItems.map((item) => {
+          const isActive = location === item.href;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium transition-all ${
+                isActive
+                  ? "bg-primary/15 text-primary"
+                  : "text-muted-foreground hover:bg-white/5 hover:text-foreground"
+              }`}
+            >
+              <item.icon className="h-5 w-5 shrink-0" />
               {item.label}
             </Link>
-          ))}
-        </div>
-        <div className="mt-auto border-t border-white/5 pt-4">
-          <div className="px-3 py-3 mb-2 flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-lg">
-              {profile.full_name?.charAt(0) || "U"}
-            </div>
-            <div className="overflow-hidden">
-              <p className="text-sm font-medium text-foreground truncate">{profile.full_name}</p>
-              <p className="text-xs text-muted-foreground truncate">{profile.role}</p>
-            </div>
+          );
+        })}
+      </div>
+      <div className="mt-auto border-t border-white/5 pt-4">
+        <div className="px-3 py-3 mb-2 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-lg shrink-0">
+            {profile.full_name?.charAt(0) || "U"}
           </div>
-          <button onClick={handleLogout} className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium text-red-400 hover:bg-red-500/10 transition-all">
-            <LogOut className="h-5 w-5" />
-            Sair da Conta
-          </button>
+          <div className="overflow-hidden">
+            <p className="text-sm font-medium text-foreground truncate">{profile.full_name}</p>
+            <p className="text-xs text-muted-foreground capitalize truncate">{profile.role}</p>
+          </div>
         </div>
+        <button onClick={handleLogout} className="w-full flex items-center gap-3 px-3 py-3 rounded-xl text-sm font-medium text-red-400 hover:bg-red-500/10 transition-all">
+          <LogOut className="h-5 w-5 shrink-0" />
+          Sair da Conta
+        </button>
+      </div>
+    </>
+  );
+
+  return (
+    <div className="min-h-screen flex bg-background">
+      {/* Desktop Sidebar */}
+      <aside className="hidden md:flex w-64 flex-col bg-card border-r border-white/5 pt-6 pb-4 px-4 sticky top-0 h-screen">
+        <SidebarContent />
       </aside>
 
+      {/* Mobile Sidebar Overlay */}
+      {mobileSidebar && (
+        <div className="fixed inset-0 z-50 md:hidden">
+          <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setMobileSidebar(false)} />
+          <aside className="absolute left-0 top-0 bottom-0 w-72 bg-card border-r border-white/5 pt-6 pb-4 px-4 flex flex-col z-10">
+            <SidebarContent />
+          </aside>
+        </div>
+      )}
+
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
-        <div className="p-6 md:p-10 w-full max-w-7xl mx-auto">
+        {/* Mobile Top Bar */}
+        <div className="md:hidden flex items-center gap-4 px-4 py-4 border-b border-white/5 bg-card/50 sticky top-0 z-30">
+          <button onClick={() => setMobileSidebar(true)} className="p-2 rounded-lg hover:bg-white/10 transition-colors">
+            <Menu className="h-5 w-5" />
+          </button>
+          <span className="font-display font-bold tracking-tight">Painel</span>
+        </div>
+
+        <div className="p-4 md:p-8 w-full max-w-7xl mx-auto">
           {children}
         </div>
       </main>
