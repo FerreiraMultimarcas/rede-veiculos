@@ -102,8 +102,16 @@ All routes prefixed with `/api`:
 
 ## Seeded Data
 
-- 20 car brands (Chevrolet, VW, Fiat, Ford, Toyota, Honda, Hyundai, Jeep, etc.)
-- ~45 vehicle models
+- 21 car brands (Chevrolet, VW, Fiat, Ford, Toyota, Honda, Hyundai, Jeep, Porsche, etc.)
+- 147+ vehicle models across all brands
+- 6 demo vehicles (Mercedes G63, BMW M3, Audi e-tron, Porsche 911, Toyota SW4, Camaro SS) with Unsplash photos
+- Admin user: `admin@redeveiculos.com.br` / `Admin@2025` (role: admin)
+
+### Seed scripts (run from workspace root with `npx tsx lib/db/src/<file>.ts`):
+- `seed-models.ts` — Add all vehicle models for every brand
+- `seed-vehicles.ts` — Add 6 demo vehicles + admin user
+- `dedup-vehicles.ts` — Remove duplicate vehicles
+- `fix-models.ts` — Fix vehicle→model FK linkages
 
 ## Authentication
 

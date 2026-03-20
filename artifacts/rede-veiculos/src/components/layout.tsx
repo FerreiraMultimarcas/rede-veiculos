@@ -22,7 +22,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       <header className={`fixed top-0 w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-background/80 backdrop-blur-xl border-b border-white/5 py-3' : 'bg-transparent py-5'}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3 group">
-            <img src={`${import.meta.env.BASE_URL}images/logo.png`} alt="Rede Veículos" className="h-8 w-auto group-hover:scale-105 transition-transform" />
+            <img src={`${import.meta.env.BASE_URL}images/logo.svg`} alt="Rede Veículos" className="h-8 w-auto group-hover:scale-105 transition-transform" />
             <span className="font-display font-bold text-xl tracking-tight hidden sm:block">REDE <span className="text-primary">VEÍCULOS</span></span>
           </Link>
 
@@ -79,7 +79,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       <footer className="border-t border-white/5 bg-card py-12 mt-20 relative z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="col-span-1 md:col-span-2">
-            <img src={`${import.meta.env.BASE_URL}images/logo.png`} alt="Rede Veículos" className="h-8 mb-6" />
+            <img src={`${import.meta.env.BASE_URL}images/logo.svg`} alt="Rede Veículos" className="h-8 mb-6" />
             <p className="text-muted-foreground text-sm max-w-sm">A plataforma mais premium para compra e venda de veículos exclusivos no Brasil. Encontre seu próximo carro dos sonhos.</p>
           </div>
           <div>
@@ -145,7 +145,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
   const SidebarContent = () => (
     <>
       <Link href="/" className="flex items-center gap-3 mb-10 px-2 group">
-        <img src={`${import.meta.env.BASE_URL}images/logo.png`} alt="Logo" className="h-6 group-hover:scale-105 transition-transform" />
+        <img src={`${import.meta.env.BASE_URL}images/logo.svg`} alt="Logo" className="h-6 group-hover:scale-105 transition-transform" />
         <span className="font-display font-bold tracking-tight">Painel</span>
       </Link>
       <div className="flex-1 flex flex-col gap-1">

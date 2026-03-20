@@ -38,7 +38,7 @@ export default function Login() {
 
       <Card className="w-full max-w-md p-8 md:p-10 border-white/10 bg-card/60 backdrop-blur-xl shadow-2xl">
         <div className="text-center mb-8">
-          <img src={`${import.meta.env.BASE_URL}images/logo.png`} alt="Logo" className="h-8 mx-auto mb-6" />
+          <img src={`${import.meta.env.BASE_URL}images/logo.svg`} alt="Logo" className="h-8 mx-auto mb-6" />
           <h1 className="text-2xl font-bold tracking-tight">Acesse seu Painel</h1>
           <p className="text-muted-foreground mt-2 text-sm">Gerencie seus veículos e leads em um só lugar.</p>
         </div>
