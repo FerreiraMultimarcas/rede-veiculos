@@ -11,6 +11,8 @@ import Estoque from "@/pages/Estoque";
 import VehicleDetail from "@/pages/VehicleDetail";
 import Login from "@/pages/Login";
 import Signup from "@/pages/Signup";
+import Contato from "@/pages/Contato";
+import EsqueciSenha from "@/pages/EsqueciSenha";
 import DashboardOverview from "@/pages/Dashboard/Overview";
 import DashboardVehicles from "@/pages/Dashboard/Vehicles";
 import VehicleForm from "@/pages/Dashboard/VehicleForm";
@@ -20,12 +22,7 @@ import AdminOverview from "@/pages/Admin/Overview";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: false,
-      refetchOnWindowFocus: false,
-    }
-  }
+  defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },
 });
 
 function AdminGuard({ children }: { children: React.ReactNode }) {
@@ -46,6 +43,7 @@ function App() {
           <Switch>
             <Route path="/login" component={Login} />
             <Route path="/cadastro" component={Signup} />
+            <Route path="/esqueci-senha" component={EsqueciSenha} />
 
             <Route path="/dashboard/:rest*">
               <DashboardLayout>
@@ -87,6 +85,7 @@ function App() {
                 <Switch>
                   <Route path="/" component={Home} />
                   <Route path="/estoque" component={Estoque} />
+                  <Route path="/contato" component={Contato} />
                   <Route path="/veiculo/:id" component={VehicleDetail} />
                   <Route component={NotFound} />
                 </Switch>

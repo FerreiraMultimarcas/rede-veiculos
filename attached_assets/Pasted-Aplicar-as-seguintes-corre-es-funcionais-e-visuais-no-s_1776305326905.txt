@@ -1,0 +1,118 @@
+Aplicar as seguintes correções funcionais e visuais no sistema atual:
+
+1. LOGO / HEADER
+- Remover qualquer ícone ou símbolo visual da logo atual
+- Deixar apenas o nome em texto: "Rede Veículos"
+- Garantir que o nome fique bem apresentado no header, com aparência profissional, limpa e forte
+- Atualizar esse padrão em todos os pontos do sistema onde a logo aparece
+
+2. CADASTRO DE USUÁRIO COM APROVAÇÃO ADMINISTRATIVA
+Hoje o cadastro não deve liberar acesso automático.
+Quero alterar o fluxo para que:
+
+- quando um usuário se cadastrar na página de cadastro
+- a solicitação fique pendente de aprovação
+- o usuário não tenha acesso completo até ser aprovado pelo admin
+
+Criar fluxo de status de cadastro, por exemplo:
+- pending
+- approved
+- rejected
+
+REGRAS
+- novo cadastro entra como "pending"
+- admin pode aprovar ou rejeitar no painel administrativo
+- se aprovado, o usuário pode acessar normalmente
+- se rejeitado, o acesso é bloqueado
+- mostrar mensagem adequada ao usuário quando estiver pendente ou rejeitado
+
+No painel do admin:
+- criar área/lista de solicitações de cadastro
+- mostrar nome, email, telefone se houver, data de cadastro e status
+- permitir ações:
+  - Aprovar cadastro
+  - Rejeitar cadastro
+  - Remover solicitação/cadastro
+
+Se o sistema atual usa mock/localStorage:
+- adaptar a lógica existente para suportar esse fluxo de aprovação
+- organizar isso de forma limpa e coerente com a base atual
+
+3. ESQUECEU SENHA
+A função "Esqueceu a senha" está sem ação.
+Quero corrigir isso.
+
+Implementar:
+- fluxo funcional para “Esqueci minha senha”
+- se ainda estiver em ambiente local/mock, criar um comportamento coerente e navegável para o MVP
+- se já houver integração preparada, organizar a estrutura para reset real futuramente
+
+Além disso:
+- permitir ao usuário trocar a senha dentro do menu/perfil
+- criar campo para:
+  - senha atual
+  - nova senha
+  - confirmar nova senha
+- validar corretamente
+- exibir mensagens de sucesso e erro
+
+No perfil do usuário:
+- incluir seção clara para alteração de senha
+- manter boa usabilidade e design responsivo
+
+4. PÁGINA CONTATO → WHATSAPP
+Na página de contato, quero um botão ou ação clara que direcione para meu WhatsApp com mensagem pronta.
+
+Número:
+11988502098
+
+Mensagem automática:
+"Olá, vim através do site Rede Veículos e gostaria de falar com o Ferreira."
+
+Implementar link correto para WhatsApp com mensagem preenchida.
+Garantir que funcione bem no navegador e no mobile.
+
+5. FORMULÁRIO DA PÁGINA CONTATO → EMAIL
+O formulário da página de contato deve ser ajustado para direcionar para o e-mail:
+
+FERREIRAMULTIMARCASADM@GMAIL.COM
+
+Quero uma solução compatível com a base atual.
+Se o projeto ainda não possui backend de envio de e-mail real, fazer uma destas opções de forma organizada:
+- usar mailto com assunto e corpo preenchidos
+ou
+- estruturar uma função simulada com comentário claro de onde integrar envio real depois
+
+Prefiro, se possível na base atual, uma abordagem funcional para MVP:
+- botão de envio
+- assunto coerente
+- corpo com nome, email, telefone e mensagem
+
+Sugestão de assunto:
+"Contato recebido pelo site Rede Veículos"
+
+6. QUALIDADE DE IMPLEMENTAÇÃO
+Durante as correções:
+- revisar componentes relacionados
+- corrigir textos e mensagens de interface, se necessário
+- manter o visual premium e profissional atual
+- não quebrar rotas existentes
+- não remover funcionalidades que já estejam funcionando
+- tratar estados de loading, erro e sucesso onde fizer sentido
+- manter código organizado
+
+7. O QUE DEVE SER ENTREGUE
+Quero que você execute as correções e depois me mostre:
+
+- quais arquivos foram alterados
+- quais arquivos foram criados
+- como ficou o fluxo de aprovação de cadastro
+- como ficou a função "esqueceu senha"
+- como ficou a alteração de senha no perfil
+- como ficou o botão de WhatsApp da página contato
+- como ficou o formulário de contato por e-mail
+- qualquer ponto que ainda precise de configuração manual
+
+8. IMPORTANTE
+Não quero apenas sugestões.
+Quero que você aplique as correções diretamente no projeto atual e organize a base para que eu possa testar tudo.

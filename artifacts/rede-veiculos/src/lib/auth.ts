@@ -19,31 +19,53 @@ export const clearAuth = () => {
 export const getAuthHeaders = (): RequestInit => {
   const token = getAuthToken();
   if (!token) return {};
-  return {
-    headers: {
-      Authorization: `Bearer ${token}`
-    }
-  };
+  return { headers: { Authorization: `Bearer ${token}` } };
 };
+
+export class AuthError extends Error {
+  status?: string;
+  constructor(message: string, status?: string) {
+    super(message);
+    this.status = status;
+  }
+}
 
 export const apiAuthLogin = async (data: { email: string; password: string }) => {
   const res = await fetch("/api/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data)
+    body: JSON.stringify(data),
   });
   const json = await res.json();
-  if (!res.ok) throw new Error(json.error || "Credenciais inválidas");
+  if (!res.ok) throw new AuthError(json.error || "Credenciais inválidas", json.status);
   return json as { token: string; profile: Profile };
 };
 
-export const apiAuthSignup = async (data: { full_name: string; email: string; password: string; phone?: string; whatsapp?: string; city?: string; state?: string }) => {
+export const apiAuthSignup = async (data: {
+  full_name: string; email: string; password: string;
+  phone?: string; whatsapp?: string; city?: string; state?: string;
+}) => {
   const res = await fetch("/api/auth/signup", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data)
+    body: JSON.stringify(data),
   });
   const json = await res.json();
   if (!res.ok) throw new Error(json.error || "Erro ao criar conta");
-  return json as { token: string; profile: Profile };
+  return json as { pending: boolean; profile: Profile };
+};
+
+export const apiChangePassword = async (data: { current_password: string; new_password: string }) => {
+  const token = getAuthToken();
+  const res = await fetch("/api/auth/change-password", {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify(data),
+  });
+  const json = await res.json();
+  if (!res.ok) throw new Error(json.error || "Erro ao alterar senha");
+  return json as { success: boolean; message: string };
 };

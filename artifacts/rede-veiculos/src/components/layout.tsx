@@ -4,6 +4,14 @@ import { LogOut, User, Car, LayoutDashboard, MessageSquare, Menu, X, ShieldAlert
 import { getAuthProfile, clearAuth } from "@/lib/auth";
 import { Button } from "./ui";
 
+function LogoText({ className = "" }: { className?: string }) {
+  return (
+    <span className={`font-display font-extrabold tracking-tight ${className}`}>
+      Rede <span className="text-primary">Veículos</span>
+    </span>
+  );
+}
+
 export function MainLayout({ children }: { children: React.ReactNode }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -21,9 +29,8 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
 
       <header className={`fixed top-0 w-full z-50 transition-all duration-300 ${isScrolled ? 'bg-background/80 backdrop-blur-xl border-b border-white/5 py-3' : 'bg-transparent py-5'}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3 group">
-            <img src={`${import.meta.env.BASE_URL}images/logo.svg`} alt="Rede Veículos" className="h-8 w-auto group-hover:scale-105 transition-transform" />
-            <span className="font-display font-bold text-xl tracking-tight hidden sm:block">REDE <span className="text-primary">VEÍCULOS</span></span>
+          <Link href="/" className="group">
+            <LogoText className="text-xl group-hover:opacity-80 transition-opacity" />
           </Link>
 
           <nav className="hidden md:flex items-center gap-8 font-medium text-sm text-muted-foreground">
@@ -79,7 +86,7 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
       <footer className="border-t border-white/5 bg-card py-12 mt-20 relative z-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="col-span-1 md:col-span-2">
-            <img src={`${import.meta.env.BASE_URL}images/logo.svg`} alt="Rede Veículos" className="h-8 mb-6" />
+            <LogoText className="text-2xl block mb-4" />
             <p className="text-muted-foreground text-sm max-w-sm">A plataforma mais premium para compra e venda de veículos exclusivos no Brasil. Encontre seu próximo carro dos sonhos.</p>
           </div>
           <div>
@@ -87,15 +94,15 @@ export function MainLayout({ children }: { children: React.ReactNode }) {
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li><Link href="/" className="hover:text-primary">Início</Link></li>
               <li><Link href="/estoque" className="hover:text-primary">Estoque</Link></li>
+              <li><Link href="/contato" className="hover:text-primary">Contato</Link></li>
               <li><Link href="/cadastro" className="hover:text-primary">Anunciar</Link></li>
             </ul>
           </div>
           <div>
             <h4 className="font-semibold text-foreground mb-4">Contato</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
-              <li>suporte@redeveiculos.com.br</li>
-              <li>(11) 99999-9999</li>
-              <li>Av. Faria Lima, São Paulo - SP</li>
+              <li>FERREIRAMULTIMARCASADM@GMAIL.COM</li>
+              <li>(11) 98850-2098</li>
             </ul>
           </div>
         </div>
@@ -144,9 +151,8 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
   const SidebarContent = () => (
     <>
-      <Link href="/" className="flex items-center gap-3 mb-10 px-2 group">
-        <img src={`${import.meta.env.BASE_URL}images/logo.svg`} alt="Logo" className="h-6 group-hover:scale-105 transition-transform" />
-        <span className="font-display font-bold tracking-tight">Painel</span>
+      <Link href="/" className="block mb-10 px-2">
+        <LogoText className="text-lg" />
       </Link>
       <div className="flex-1 flex flex-col gap-1">
         {navItems.map((item) => {
@@ -187,12 +193,10 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex bg-background">
-      {/* Desktop Sidebar */}
       <aside className="hidden md:flex w-64 flex-col bg-card border-r border-white/5 pt-6 pb-4 px-4 sticky top-0 h-screen">
         <SidebarContent />
       </aside>
 
-      {/* Mobile Sidebar Overlay */}
       {mobileSidebar && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setMobileSidebar(false)} />
@@ -203,12 +207,11 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
       )}
 
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
-        {/* Mobile Top Bar */}
         <div className="md:hidden flex items-center gap-4 px-4 py-4 border-b border-white/5 bg-card/50 sticky top-0 z-30">
           <button onClick={() => setMobileSidebar(true)} className="p-2 rounded-lg hover:bg-white/10 transition-colors">
             <Menu className="h-5 w-5" />
           </button>
-          <span className="font-display font-bold tracking-tight">Painel</span>
+          <LogoText className="text-base" />
         </div>
 
         <div className="p-4 md:p-8 w-full max-w-7xl mx-auto">
