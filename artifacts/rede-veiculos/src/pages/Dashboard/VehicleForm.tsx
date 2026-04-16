@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useParams, useLocation } from "wouter";
-import { Save, ArrowLeft, Image as ImageIcon, X, Upload } from "lucide-react";
+import { Save, ArrowLeft, X, Upload } from "lucide-react";
 import {
   useCreateVehicle,
   useUpdateVehicle,
@@ -10,12 +10,37 @@ import {
   uploadVehicleImage,
 } from "@workspace/api-client-react";
 import { Button, Input, Select, Label, Card } from "@/components/ui";
+import { Combobox, type ComboboxOption } from "@/components/Combobox";
 import { useToast } from "@/hooks/use-toast";
-import { getAuthHeaders } from "@/lib/auth";
+import { getAuthHeaders, getAuthToken } from "@/lib/auth";
 
 const FUEL_TYPES = ["Gasolina", "Flex", "Etanol", "Diesel", "Elétrico", "Híbrido"];
 const TRANSMISSIONS = ["Automático", "Manual", "CVT"];
 const STATES = ["AC","AL","AM","AP","BA","CE","DF","ES","GO","MA","MG","MS","MT","PA","PB","PE","PI","PR","RJ","RN","RO","RR","RS","SC","SE","SP","TO"];
+
+async function createBrand(name: string): Promise<ComboboxOption> {
+  const token = getAuthToken();
+  const res = await fetch("/api/brands", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify({ name }),
+  });
+  const json = await res.json();
+  if (!res.ok) throw new Error(json.error || "Erro ao criar marca");
+  return json as ComboboxOption;
+}
+
+async function createModel(brandId: string, name: string): Promise<ComboboxOption> {
+  const token = getAuthToken();
+  const res = await fetch(`/api/brands/${brandId}/models`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    body: JSON.stringify({ name }),
+  });
+  const json = await res.json();
+  if (!res.ok) throw new Error(json.error || "Erro ao criar modelo");
+  return json as ComboboxOption;
+}
 
 export default function VehicleForm() {
   const { id } = useParams<{ id: string }>();
@@ -31,11 +56,18 @@ export default function VehicleForm() {
     status: "ativo", whatsapp: "", is_featured: false,
   });
 
+  const [brandInput, setBrandInput] = useState("");
+  const [modelInput, setModelInput] = useState("");
   const [localImages, setLocalImages] = useState<{ file: File; preview: string }[]>([]);
   const [uploadingImages, setUploadingImages] = useState(false);
 
   const { data: brands } = useListBrands();
-  const { data: models } = useListModels(form.brand_id, { query: { enabled: !!form.brand_id } });
+  const { data: modelsRaw, refetch: refetchModels } = useListModels(form.brand_id, {
+    query: { enabled: !!form.brand_id }
+  });
+
+  const brandOptions: ComboboxOption[] = (brands || []).map(b => ({ id: b.id, name: b.name }));
+  const modelOptions: ComboboxOption[] = (modelsRaw || []).map(m => ({ id: m.id, name: m.name }));
 
   const { data: vehicleData } = useGetVehicle(id || "", {
     request: getAuthHeaders(),
@@ -65,6 +97,8 @@ export default function VehicleForm() {
         whatsapp: vehicleData.whatsapp || "",
         is_featured: vehicleData.is_featured || false,
       });
+      setBrandInput(vehicleData.brand_name || "");
+      setModelInput(vehicleData.model_name || "");
     }
   }, [isEditing, vehicleData]);
 
@@ -74,10 +108,7 @@ export default function VehicleForm() {
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
-    const newImages = files.map(file => ({
-      file,
-      preview: URL.createObjectURL(file),
-    }));
+    const newImages = files.map(file => ({ file, preview: URL.createObjectURL(file) }));
     setLocalImages(prev => [...prev, ...newImages]);
     e.target.value = "";
   };
@@ -89,8 +120,32 @@ export default function VehicleForm() {
     });
   };
 
+  const handleAddBrand = async (name: string): Promise<ComboboxOption> => {
+    const brand = await createBrand(name);
+    toast({ title: `Marca "${brand.name}" registrada!` });
+    return brand;
+  };
+
+  const handleAddModel = async (name: string): Promise<ComboboxOption> => {
+    if (!form.brand_id) throw new Error("Selecione a marca antes de adicionar o modelo");
+    const model = await createModel(form.brand_id, name);
+    toast({ title: `Modelo "${model.name}" registrado!` });
+    await refetchModels();
+    return model;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!form.brand_id) {
+      toast({ title: "Selecione ou adicione uma marca", variant: "destructive" });
+      return;
+    }
+    if (!form.model_id) {
+      toast({ title: "Selecione ou adicione um modelo", variant: "destructive" });
+      return;
+    }
+
     try {
       const payload = {
         ...form,
@@ -117,10 +172,7 @@ export default function VehicleForm() {
         const authInit = getAuthHeaders();
         for (const img of localImages) {
           try {
-            await uploadVehicleImage(
-              { file: img.file, vehicle_id: savedId },
-              authInit
-            );
+            await uploadVehicleImage({ file: img.file, vehicle_id: savedId }, authInit);
           } catch {
             toast({ title: "Aviso", description: "Uma ou mais imagens não foram enviadas.", variant: "destructive" });
           }
@@ -152,17 +204,48 @@ export default function VehicleForm() {
           <div className="grid md:grid-cols-2 gap-6">
             <div className="space-y-2">
               <Label>Marca *</Label>
-              <Select required value={form.brand_id} onChange={e => setForm({ ...form, brand_id: e.target.value, model_id: "" })}>
-                <option value="">Selecione a marca</option>
-                {(brands || []).map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-              </Select>
+              <Combobox
+                options={brandOptions}
+                selectedId={form.brand_id}
+                inputValue={brandInput}
+                onInputChange={v => {
+                  setBrandInput(v);
+                  const match = brandOptions.find(b => b.name.toLowerCase() === v.toLowerCase());
+                  if (!match) {
+                    setForm(f => ({ ...f, brand_id: "", model_id: "" }));
+                    setModelInput("");
+                  }
+                }}
+                onSelect={opt => {
+                  setForm(f => ({ ...f, brand_id: opt.id, model_id: "" }));
+                  setBrandInput(opt.name);
+                  setModelInput("");
+                }}
+                onAddNew={handleAddBrand}
+                placeholder="Ex: Volkswagen, BMW..."
+                required
+              />
             </div>
             <div className="space-y-2">
               <Label>Modelo *</Label>
-              <Select required value={form.model_id} onChange={e => setForm({ ...form, model_id: e.target.value })} disabled={!form.brand_id}>
-                <option value="">{form.brand_id ? "Selecione o modelo" : "Selecione a marca primeiro"}</option>
-                {(models || []).map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
-              </Select>
+              <Combobox
+                options={modelOptions}
+                selectedId={form.model_id}
+                inputValue={modelInput}
+                onInputChange={v => {
+                  setModelInput(v);
+                  const match = modelOptions.find(m => m.name.toLowerCase() === v.toLowerCase());
+                  if (!match) setForm(f => ({ ...f, model_id: "" }));
+                }}
+                onSelect={opt => {
+                  setForm(f => ({ ...f, model_id: opt.id }));
+                  setModelInput(opt.name);
+                }}
+                onAddNew={handleAddModel}
+                placeholder="Ex: Gol, Série 3..."
+                disabled={!form.brand_id}
+                required
+              />
             </div>
           </div>
 
@@ -249,6 +332,18 @@ export default function VehicleForm() {
             <Input value={form.whatsapp} onChange={e => setForm({ ...form, whatsapp: e.target.value })} placeholder="11987654321 (somente números)" />
             <p className="text-xs text-muted-foreground">Deixe vazio para usar o WhatsApp do seu perfil.</p>
           </div>
+          <div className="flex items-center gap-3 pt-2">
+            <input
+              type="checkbox"
+              id="is_featured"
+              checked={form.is_featured}
+              onChange={e => setForm({ ...form, is_featured: e.target.checked })}
+              className="w-4 h-4 accent-primary cursor-pointer"
+            />
+            <label htmlFor="is_featured" className="text-sm font-medium cursor-pointer select-none">
+              Destacar na página inicial
+            </label>
+          </div>
         </Card>
 
         <Card className="p-6 md:p-8 space-y-6">
@@ -272,14 +367,7 @@ export default function VehicleForm() {
               <Upload className="w-10 h-10 text-muted-foreground mb-3" />
               <p className="font-medium">Clique para adicionar fotos</p>
               <p className="text-sm text-muted-foreground mt-1">JPG, PNG, WEBP — até 10MB por imagem</p>
-              <input
-                ref={fileInputRef}
-                type="file"
-                multiple
-                accept="image/*"
-                className="hidden"
-                onChange={handleFileChange}
-              />
+              <input ref={fileInputRef} type="file" multiple accept="image/*" className="hidden" onChange={handleFileChange} />
             </div>
 
             {localImages.length > 0 && (
