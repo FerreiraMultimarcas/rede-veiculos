@@ -3,7 +3,6 @@ import { Link, useLocation } from "wouter";
 import { motion } from "framer-motion";
 import { Search, ChevronRight, ShieldCheck, Zap, Gem } from "lucide-react";
 import { useListVehicles, useListBrands } from "@workspace/api-client-react";
-import { MOCK_VEHICLES } from "@/lib/mock-data";
 import { Button, Input, Select, Card, Badge } from "@/components/ui";
 import { VehicleCard } from "@/components/VehicleCard";
 
@@ -15,7 +14,7 @@ export default function Home() {
   const brands = brandsData || [];
 
   const { data: featuredData, isLoading } = useListVehicles({ featured: true, limit: 6 });
-  const vehicles = featuredData?.data?.length ? featuredData.data : MOCK_VEHICLES.slice(0, 6);
+  const vehicles = featuredData?.data || [];
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();

@@ -1,9 +1,8 @@
 import React, { useState } from "react";
 import { useParams, Link } from "wouter";
-import { MessageCircle, MapPin, Gauge, Fuel, Settings2, Calendar } from "lucide-react";
+import { MessageCircle, MapPin, Gauge, Fuel, Settings2, Calendar, ArrowLeft } from "lucide-react";
 import { useGetVehicle, useCreateLead, useListVehicles } from "@workspace/api-client-react";
-import { MOCK_VEHICLE_DETAIL } from "@/lib/mock-data";
-import { Button, Input, Card, Badge, Label } from "@/components/ui";
+import { Button, Input, Card, Badge } from "@/components/ui";
 import { VehicleCard } from "@/components/VehicleCard";
 import { useToast } from "@/hooks/use-toast";
 
@@ -16,29 +15,40 @@ export default function VehicleDetail() {
   const [activeImage, setActiveImage] = useState(0);
   const [form, setForm] = useState({ name: "", phone: "", email: "", message: "" });
 
-  const { data, isLoading } = useGetVehicle(id || "", { query: { enabled: !!id } });
-  const vehicle = data || MOCK_VEHICLE_DETAIL;
+  const { data: vehicle, isLoading } = useGetVehicle(id || "", { query: { enabled: !!id } });
 
   const { data: similarData } = useListVehicles(
-    { limit: 4, status: "ativo" },
-    { query: { enabled: !!data } }
+    { limit: 5, status: "ativo" },
+    { query: { enabled: !!vehicle } }
   );
   const similarVehicles = (similarData?.data || []).filter(v => v.id !== id).slice(0, 4);
 
   const { mutate: createLead, isPending: submitting } = useCreateLead({
     mutation: {
       onSuccess: () => {
-        toast({ title: "Mensagem enviada!", description: "O vendedor entrará em contato em breve." });
+        toast({ title: "Mensagem enviada!", description: "O anunciante entrará em contato em breve." });
         setForm({ name: "", phone: "", email: "", message: "" });
       },
       onError: () => toast({ title: "Erro ao enviar", description: "Tente novamente mais tarde.", variant: "destructive" }),
-    }
+    },
   });
 
   if (isLoading) {
     return (
       <div className="min-h-[70vh] flex items-center justify-center">
         <div className="w-10 h-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  if (!vehicle) {
+    return (
+      <div className="min-h-[70vh] flex flex-col items-center justify-center text-center px-4">
+        <h2 className="text-2xl font-bold mb-2">Veículo não encontrado</h2>
+        <p className="text-muted-foreground mb-6">Este anúncio pode ter sido removido ou não existe.</p>
+        <Link href="/estoque">
+          <Button variant="outline"><ArrowLeft className="w-4 h-4 mr-2" /> Ver Estoque</Button>
+        </Link>
       </div>
     );
   }
@@ -59,7 +69,6 @@ export default function VehicleDetail() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      {/* Breadcrumb */}
       <nav className="text-sm text-muted-foreground mb-6 flex items-center gap-1.5">
         <Link href="/" className="hover:text-primary transition-colors">Início</Link>
         <span>/</span>
@@ -113,7 +122,9 @@ export default function VehicleDetail() {
                 { icon: Settings2, label: "Cor", value: vehicle.color || "Não informada" },
               ].map((s, i) => (
                 <div key={i} className="flex flex-col gap-1">
-                  <span className="text-muted-foreground text-sm flex items-center gap-1.5"><s.icon className="w-4 h-4" /> {s.label}</span>
+                  <span className="text-muted-foreground text-sm flex items-center gap-1.5">
+                    <s.icon className="w-4 h-4" /> {s.label}
+                  </span>
                   <span className="font-semibold">{s.value}</span>
                 </div>
               ))}
@@ -180,7 +191,6 @@ export default function VehicleDetail() {
         </div>
       </div>
 
-      {/* Similar Vehicles */}
       {similarVehicles.length > 0 && (
         <div className="mt-24 pt-16 border-t border-white/5">
           <h2 className="text-3xl font-display font-bold mb-8">Veículos Similares</h2>

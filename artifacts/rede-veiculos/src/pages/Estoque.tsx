@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { SlidersHorizontal, SearchX } from "lucide-react";
 import { useListVehicles, useListBrands, useListModels } from "@workspace/api-client-react";
-import { MOCK_VEHICLES } from "@/lib/mock-data";
 import { Button, Input, Select, Card, Skeleton } from "@/components/ui";
 import { VehicleCard } from "@/components/VehicleCard";
 
@@ -27,7 +26,7 @@ export default function Estoque() {
   const models = modelsData || [];
 
   const { data, isLoading } = useListVehicles(filters as any);
-  const vehicles = data?.data?.length ? data.data : (!isLoading && !data ? MOCK_VEHICLES : data?.data || []);
+  const vehicles = data?.data || [];
 
   const set = (key: string, value: string) => {
     setFilters(prev => {

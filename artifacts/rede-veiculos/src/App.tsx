@@ -41,45 +41,39 @@ function App() {
       <TooltipProvider>
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
           <Switch>
+            {/* Auth pages — no layout wrapper */}
             <Route path="/login" component={Login} />
             <Route path="/cadastro" component={Signup} />
             <Route path="/esqueci-senha" component={EsqueciSenha} />
 
-            <Route path="/dashboard/:rest*">
-              <DashboardLayout>
-                <Switch>
-                  <Route path="/dashboard/veiculos/novo" component={VehicleForm} />
-                  <Route path="/dashboard/veiculos/:id/editar" component={VehicleForm} />
-                  <Route path="/dashboard/veiculos" component={DashboardVehicles} />
-                  <Route path="/dashboard/leads" component={DashboardLeads} />
-                  <Route path="/dashboard/perfil" component={DashboardProfile} />
-                  <Route path="/dashboard" component={DashboardOverview} />
-                </Switch>
-              </DashboardLayout>
+            {/* Dashboard routes — explicitly listed so wouter matches correctly */}
+            <Route path="/dashboard/veiculos/novo">
+              <DashboardLayout><VehicleForm /></DashboardLayout>
             </Route>
-
+            <Route path="/dashboard/veiculos/:id/editar">
+              <DashboardLayout><VehicleForm /></DashboardLayout>
+            </Route>
+            <Route path="/dashboard/veiculos">
+              <DashboardLayout><DashboardVehicles /></DashboardLayout>
+            </Route>
+            <Route path="/dashboard/leads">
+              <DashboardLayout><DashboardLeads /></DashboardLayout>
+            </Route>
+            <Route path="/dashboard/perfil">
+              <DashboardLayout><DashboardProfile /></DashboardLayout>
+            </Route>
             <Route path="/dashboard">
-              <DashboardLayout>
-                <DashboardOverview />
-              </DashboardLayout>
+              <DashboardLayout><DashboardOverview /></DashboardLayout>
             </Route>
 
-            <Route path="/admin/:rest*">
-              <DashboardLayout>
-                <AdminGuard>
-                  <AdminOverview />
-                </AdminGuard>
-              </DashboardLayout>
-            </Route>
-
+            {/* Admin routes */}
             <Route path="/admin">
               <DashboardLayout>
-                <AdminGuard>
-                  <AdminOverview />
-                </AdminGuard>
+                <AdminGuard><AdminOverview /></AdminGuard>
               </DashboardLayout>
             </Route>
 
+            {/* Public routes — MainLayout catch-all */}
             <Route>
               <MainLayout>
                 <Switch>
