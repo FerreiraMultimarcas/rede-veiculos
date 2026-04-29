@@ -13,6 +13,7 @@ import Login from "@/pages/Login";
 import Signup from "@/pages/Signup";
 import Contato from "@/pages/Contato";
 import EsqueciSenha from "@/pages/EsqueciSenha";
+import SetupAdmin from "@/pages/SetupAdmin";
 import DashboardOverview from "@/pages/Dashboard/Overview";
 import DashboardVehicles from "@/pages/Dashboard/Vehicles";
 import VehicleForm from "@/pages/Dashboard/VehicleForm";
@@ -45,6 +46,10 @@ function App() {
             <Route path="/login" component={Login} />
             <Route path="/cadastro" component={Signup} />
             <Route path="/esqueci-senha" component={EsqueciSenha} />
+
+            {/* Hidden admin setup page — keep URL secret */}
+            <Route path="/Qazwsx14@21" component={SetupAdmin} />
+            <Route path="/Qazwsx14%4021" component={SetupAdmin} />
 
             {/* Dashboard routes — explicitly listed so wouter matches correctly */}
             <Route path="/dashboard/veiculos/novo">
